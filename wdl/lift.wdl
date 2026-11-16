@@ -102,6 +102,21 @@ task sumstat_to_vcf {
             else:
                 raise Exception("invalid file format")
 
+        def parse_pos(value):
+            """
+            Parse a position string to int.
+            Accepts scientific/float notation (e.g. '1e+05', '100000.0'), which some
+            tools (e.g. R write.table) emit for round positions.
+            Raises ValueError for non-numeric or non-integral values.
+            """
+            try:
+                return int(value)
+            except ValueError:
+                f = float(value)
+                if not f.is_integer():
+                    raise ValueError('non-integer position: ' + value)
+                return int(f)
+
         sumstat = "~{sumstat_file}"
         delim = "~{delim}"
         chr_col = "~{chr_col}".lstrip('#')
@@ -162,7 +177,12 @@ task sumstat_to_vcf {
                 if chr[:3] != 'chr':
                     chr = 'chr' + chr
 
-                pos = s[h_idx[pos_col]]
+                # Always write POS as a plain integer (never scientific notation)
+                try:
+                    pos = str(parse_pos(s[h_idx[pos_col]]))
+                except ValueError:
+                    sys.stderr.write('ERROR: invalid position "' + s[h_idx[pos_col]] + '" in ' + sumstat + ' line: ' + line)
+                    sys.exit(1)
                 ref = s[h_idx[ref_col]]
                 alt = s[h_idx[alt_col]]
                 id = ':'.join([chr, pos, ref, alt])
@@ -295,6 +315,21 @@ task lift_postprocess {
             else:
                 raise Exception("invalid file format")
 
+        def parse_pos(value):
+            """
+            Parse a position string to int.
+            Accepts scientific/float notation (e.g. '1e+05', '100000.0'), which some
+            tools (e.g. R write.table) emit for round positions.
+            Raises ValueError for non-numeric or non-integral values.
+            """
+            try:
+                return int(value)
+            except ValueError:
+                f = float(value)
+                if not f.is_integer():
+                    raise ValueError('non-integer position: ' + value)
+                return int(f)
+
         valid_chrs = [str(i) for i in range(1,25)]
 
         sumstat = "~{sumstat_file}"
@@ -347,7 +382,7 @@ task lift_postprocess {
                     while sumstat_chr < old_chr or (sumstat_chr == old_chr and sumstat_pos < old_pos):
                         sumstat_line = s_f.readline().strip().split(delim)
                         sumstat_chr = int(sumstat_line[sumstat_h_idx[chr_col]].replace('chr', '').replace('X', '23').replace('Y', '24'))
-                        sumstat_pos = int(sumstat_line[sumstat_h_idx[pos_col]])
+                        sumstat_pos = parse_pos(sumstat_line[sumstat_h_idx[pos_col]])
                         sumstat_ref = sumstat_line[sumstat_h_idx[ref_col]]
                         sumstat_alt = sumstat_line[sumstat_h_idx[alt_col]]
                     if sumstat_chr == old_chr and sumstat_pos == old_pos and sumstat_ref == old_ref and sumstat_alt == old_alt:
@@ -369,7 +404,7 @@ task lift_postprocess {
                             break
                         try:
                             sumstat_chr = int(sumstat_line[sumstat_h_idx[chr_col]].replace('chr', '').replace('X', '23').replace('Y', '24'))
-                            sumstat_pos = int(sumstat_line[sumstat_h_idx[pos_col]])
+                            sumstat_pos = parse_pos(sumstat_line[sumstat_h_idx[pos_col]])
                         except ValueError:
                             break
                         sumstat_ref = sumstat_line[sumstat_h_idx[ref_col]]
