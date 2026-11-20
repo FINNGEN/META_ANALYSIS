@@ -364,7 +364,21 @@ class Study:
                 raise Exception("Illegal data type in configuration for field " + v +
                     " in configuration: " + str(self.conf) + ". ERR:" + str(e))
 
+        # Optional number of lines to skip before the header line.
+        try:
+            skip_lines = int(self.conf.get("skip_lines", 0))
+        except (TypeError, ValueError) as e:
+            raise Exception("Illegal data type in configuration for field skip_lines"
+                " in configuration: " + str(self.conf) + ". ERR:" + str(e))
+        if skip_lines < 0:
+            raise Exception("skip_lines must be a non-negative integer in configuration: " + str(self.conf))
+        self.conf["skip_lines"] = skip_lines
+
         self.conf["fpoint"] = gzip.open(conf["file"],'rt')
+        for i in range(skip_lines):
+            if not self.conf["fpoint"].readline():
+                raise Exception("File " + self.conf["file"] + " of study " + self.conf["name"]
+                    + " has fewer lines than skip_lines (" + str(skip_lines) + ")")
         self.header = conf["fpoint"].readline().rstrip().split(self.sep)
 
         for k in Study.REQUIRED_DATA_FIELDS.keys():

@@ -85,6 +85,7 @@ The configuration file should be a json file with two or more studies with these
             "pval": "p.value", # effect size column name in the file
             "se": "SE", # effect standard error. This column is optional if not using inv_var method. Otherwise additional p-value will be added using this as a weight for z-score.
             "extra_cols": ["AF.Cases","AF.Controls"], # optional. Additional columns to carry over to the output, prefixed with the study name
+            "skip_lines": 0, # optional. Number of lines to skip at the beginning of the file before the header line (default: 0)
             "cohort": "FINNGEN", # optional. Cohort label used by --leave_one_cohort_out
             "population": "EUR" # optional. Population label used by --leave_one_population_out
 ```
