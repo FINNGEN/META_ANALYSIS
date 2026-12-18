@@ -480,6 +480,12 @@ class TestMetaAnalysis(unittest.TestCase):
         mock_het_test.assert_any_call([0.5], [20.0], 0.6)
         self.assertEqual(mock_het_test.call_count, 2)
 
+    def test_equalize_complement_swap(self):
+        ref = VariantData("1", 100, "A", "G", 0.5, 0.01, se=0.1)
+        v = VariantData("1", 100, "C", "T", 0.5, 0.01, se=0.1)
+        self.assertTrue(v.equalize_to(ref))
+        self.assertEqual((v.ref, v.alt, v.beta), ("A", "G", -0.5))
+
 
 class TestMetaAnalysisPrecision(unittest.TestCase):
     """Test suite for validating numeric precision in meta_analysis.py"""

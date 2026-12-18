@@ -263,8 +263,7 @@ class VariantData:
             elif (self.ref == flip_alt and self.alt == flip_ref):
                 if equalize:
                     self.beta = -1 * self.beta if self.beta is not None else None
-                    self.ref = flip_strand(self.alt)
-                    self.alt = flip_strand(self.ref)
+                    self.ref, self.alt = flip_strand(self.alt), flip_strand(self.ref)
                 return True
 
         return False
